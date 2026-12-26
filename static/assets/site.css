@@ -1,0 +1,984 @@
+/* PlayOrbit's site: one sky, the app's own, that every picture dissolves into. */
+
+@font-face {
+  font-family: Nunito;
+  src: url("font/nunito.woff2") format("woff2");
+  font-weight: 400 900;
+  font-display: swap;
+}
+
+/* Nunito's measures on a font every system has, so the lines do not move when it arrives. */
+@font-face {
+  font-family: "Nunito Waiting";
+  src: local("Arial"), local("Liberation Sans"), local("Roboto");
+  size-adjust: 101.39%;
+  ascent-override: 99.71%;
+  descent-override: 34.82%;
+  line-gap-override: 0%;
+}
+
+/* Where the games stand on their orbit: what the arrival and the scroll add to it. */
+@property --arrival {
+  syntax: "<angle>";
+  inherits: true;
+  initial-value: 0deg;
+}
+
+@property --drift {
+  syntax: "<angle>";
+  inherits: true;
+  initial-value: 0deg;
+}
+
+:root {
+  --sky: #111a3b;
+  --deep: #04081b;
+  --light: #66f5da;
+  --gold: #ffcb82;
+  --text: #f4f6ff;
+  --soft: #c3cdeb;
+  --line: rgb(192 234 255 / 0.18);
+  --ring: #66f5da;
+  --manta: #5fe1ff;
+  --gravity: #c499ff;
+  --racing: #ffb665;
+  --pin: #ff7ab8;
+  --kepler: #9ec9ff;
+  --gutter: clamp(20px, 5vw, 72px);
+  color-scheme: dark;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  background: var(--deep);
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  color: var(--text);
+  font: 500 18px/1.6 ui-rounded, "SF Pro Rounded", Nunito, "Nunito Waiting", system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* The pictures go past both sides of the screen. */
+main {
+  overflow-x: clip;
+}
+
+h1,
+h2,
+h3,
+p,
+ul,
+ol,
+dl,
+dd {
+  margin: 0;
+}
+
+ul,
+ol {
+  padding: 0;
+  list-style: none;
+}
+
+img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+a {
+  color: inherit;
+  text-decoration-color: rgb(102 245 218 / 0.7);
+  text-decoration-thickness: 0.09em;
+  text-underline-offset: 0.2em;
+}
+
+a:hover {
+  color: var(--light);
+}
+
+:focus-visible {
+  outline: 3px solid var(--gold);
+  outline-offset: 4px;
+  border-radius: 8px;
+}
+
+.skip {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  z-index: 20;
+  padding: 10px 18px;
+  border-radius: 999px;
+  background: var(--light);
+  color: var(--deep);
+  font-weight: 800;
+  transform: translateY(-200%);
+}
+
+.skip:focus {
+  transform: none;
+  color: var(--deep);
+}
+
+/* The app's sky: its two colours, its two glows and its three hundred stars. */
+.sky {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  height: 100lvh;
+  background:
+    radial-gradient(circle 68vmax at 91% 0, rgb(102 245 218 / 0.16), transparent),
+    radial-gradient(circle 66vmax at 0 100%, rgb(85 84 194 / 0.36), transparent),
+    linear-gradient(135deg, var(--sky), var(--deep));
+}
+
+.sky::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: url("stars.svg") 0 0 / 1376px 1032px;
+}
+
+/* A star beside a letter reads as a full stop: where there is much to read, none behind it. */
+.page-support .sky::before,
+.page-privacy .sky::before {
+  mask-image: linear-gradient(90deg, #000 calc(50% - 620px), transparent calc(50% - 520px) calc(50% + 440px), #000 calc(50% + 540px));
+}
+
+/* Header and footer */
+
+.bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 28px;
+  padding: 18px var(--gutter);
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.wordmark {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4em;
+  margin-inline-end: auto;
+  color: var(--text);
+  font-size: 24px;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  text-decoration: none;
+}
+
+.wordmark img {
+  width: var(--emblem, 36px);
+  height: var(--emblem, 36px);
+}
+
+.wordmark:hover {
+  color: var(--text);
+}
+
+.wordmark b {
+  color: var(--gold);
+  font-weight: inherit;
+}
+
+.sections,
+.languages {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 22px;
+}
+
+.sections a,
+.languages a {
+  padding-block: 6px;
+  color: var(--soft);
+  text-decoration: none;
+}
+
+.languages {
+  gap: 4px 14px;
+  font-size: 14px;
+}
+
+.sections a:hover,
+.languages a:hover {
+  color: var(--light);
+}
+
+.sections a[aria-current],
+.languages a[aria-current] {
+  color: var(--text);
+  box-shadow: inset 0 -2px var(--light);
+}
+
+@media (max-width: 699px) {
+  .bar {
+    --emblem: 30px;
+    gap: 2px 14px;
+    padding-block: 12px;
+    font-size: 15px;
+  }
+
+  .wordmark {
+    font-size: 20px;
+  }
+
+  .sections {
+    column-gap: 14px;
+  }
+
+  .languages {
+    flex-basis: 100%;
+    column-gap: 18px;
+  }
+}
+
+.foot {
+  padding: 56px var(--gutter) 64px;
+  color: var(--soft);
+  font-size: 16px;
+  text-align: center;
+}
+
+.foot-links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px 28px;
+  margin-bottom: 20px;
+  color: var(--text);
+  font-weight: 700;
+}
+
+.foot-links a {
+  padding-block: 6px;
+}
+
+.fine {
+  font-size: 14px;
+}
+
+/* Home: the first screen */
+
+.hero {
+  padding: clamp(24px, 3.4vw, 60px) var(--gutter) 0;
+  text-align: center;
+}
+
+h1 {
+  font-size: clamp(46px, 7.4vw, 104px);
+  font-weight: 800;
+  line-height: 1.02;
+  letter-spacing: -0.045em;
+  text-wrap: balance;
+}
+
+.lead {
+  max-width: 37em;
+  margin: 22px auto 0;
+  color: var(--soft);
+  font-size: clamp(18px, 1.6vw, 22px);
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+
+.offer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: center;
+  gap: 6px 20px;
+  margin-top: 26px;
+  font-weight: 700;
+}
+
+.offer span {
+  text-wrap: balance;
+}
+
+.store {
+  color: var(--gold);
+  font-size: 20px;
+  font-weight: 800;
+}
+
+a.store {
+  padding: 12px 26px;
+  border-radius: 999px;
+  background: var(--light);
+  color: var(--deep);
+  text-decoration: none;
+}
+
+a.store:hover {
+  background: var(--text);
+}
+
+/* The six games: a row where the browser cannot turn them, an orbit where it can. */
+.orbit ul {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 20px;
+}
+
+.orbit a {
+  display: block;
+  width: var(--disc, 104px);
+  color: var(--tint);
+  font-size: clamp(13px, 1.25vw, 18px);
+  font-weight: 800;
+  line-height: 1.3;
+  text-align: center;
+  text-decoration: none;
+}
+
+.orbit li span {
+  display: block;
+  margin-inline: -20px;
+}
+
+.orbit .planet {
+  display: none;
+}
+
+.ring { --tint: var(--ring); }
+.manta { --tint: var(--manta); }
+.gravity { --tint: var(--gravity); }
+.racing { --tint: var(--racing); }
+.pin { --tint: var(--pin); }
+.kepler { --tint: var(--kepler); }
+
+@supports (width: calc(1px * cos(0deg))) {
+  .orbit {
+    --lean: -9deg;
+    --disc: clamp(82px, 11.4vw, 172px);
+    --across: clamp(118px, 38vw, 590px);
+    --deep-in: clamp(150px, 11vw, 170px);
+    position: relative;
+    z-index: 0;
+    height: calc(2 * var(--deep-in) + var(--disc) + 76px);
+    rotate: var(--lean);
+  }
+
+  .orbit .planet {
+    display: block;
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: clamp(190px, 25vw, 380px);
+    translate: -50% -50%;
+  }
+
+  /* The line of the orbit: its far half behind the planet and the far games, its near half in
+     front of the planet and under the near games. */
+  .orbit::before,
+  .orbit::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    z-index: -20;
+    width: calc(2 * var(--across));
+    height: calc(2 * var(--deep-in));
+    border: 1.5px solid rgb(192 234 255 / 0.26);
+    border-radius: 50%;
+    translate: -50% -50%;
+    clip-path: inset(0 0 50% 0);
+  }
+
+  .orbit::after {
+    z-index: 1;
+    clip-path: inset(50% 0 0 0);
+    pointer-events: none;
+  }
+
+  .orbit ul {
+    display: contents;
+  }
+
+  .orbit li {
+    --at: calc(var(--place) + var(--arrival) + var(--drift));
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    z-index: calc(3 + 10 * sin(var(--at)));
+    translate: calc(cos(var(--at)) * var(--across) - 50%) calc(sin(var(--at)) * var(--deep-in) - var(--disc) / 2);
+    scale: calc(0.88 + 0.12 * sin(var(--at)));
+    rotate: calc(-1 * var(--lean));
+  }
+
+  .orbit li img {
+    filter: brightness(calc(0.84 + 0.16 * sin(var(--at))));
+  }
+
+  .orbit .ring { --place: 120deg; }
+  .orbit .manta { --place: 180deg; }
+  .orbit .gravity { --place: 240deg; }
+  .orbit .racing { --place: 300deg; }
+  .orbit .pin { --place: 0deg; }
+  .orbit .kepler { --place: 60deg; }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .orbit {
+      animation: arrive 2.8s cubic-bezier(0.16, 0.8, 0.24, 1) both;
+    }
+
+    @supports (animation-timeline: scroll()) {
+      .orbit {
+        animation:
+          arrive 2.8s cubic-bezier(0.16, 0.8, 0.24, 1) both,
+          drift linear both;
+        animation-timeline: auto, scroll(root);
+        animation-range: normal, 0 110vh;
+      }
+    }
+  }
+}
+
+@keyframes arrive {
+  from {
+    --arrival: -75deg;
+  }
+
+  to {
+    --arrival: 0deg;
+  }
+}
+
+@keyframes drift {
+  from {
+    --drift: 0deg;
+  }
+
+  to {
+    --drift: 90deg;
+  }
+}
+
+.orbit a:hover img,
+.orbit a:focus-visible img {
+  scale: 1.06;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .orbit a img {
+    transition: scale 0.25s ease-out;
+  }
+
+  html:has(.orbit) {
+    scroll-behavior: smooth;
+  }
+}
+
+/* Home: one scene for each game, on twelve columns with a margin on each side. */
+.game {
+  display: grid;
+  grid-template-columns: minmax(var(--gutter), 1fr) repeat(12, minmax(0, 98px)) minmax(var(--gutter), 1fr);
+  align-items: center;
+  padding-top: clamp(72px, 11vw, 176px);
+}
+
+.words {
+  position: relative;
+  z-index: 1;
+  grid-column: 2 / -2;
+}
+
+.game h2 {
+  color: var(--tint);
+  font-size: clamp(42px, 6.2vw, 88px);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.045em;
+}
+
+.tagline {
+  margin-top: 12px;
+  font-size: clamp(21px, 2.1vw, 29px);
+  font-weight: 700;
+  line-height: 1.25;
+  text-wrap: balance;
+}
+
+.words p:not(.tagline) {
+  max-width: 33em;
+  margin-top: 18px;
+  color: var(--soft);
+  font-size: clamp(18px, 1.4vw, 21px);
+  text-wrap: pretty;
+}
+
+.shot {
+  display: block;
+  grid-column: 1 / -1;
+}
+
+.shot img {
+  width: 100%;
+}
+
+/* The well floats: it ends with its glow, except where the piece that falls sticks out. */
+.shot-ring img {
+  mask-image:
+    radial-gradient(circle closest-side, #000 82%, transparent 91%),
+    radial-gradient(circle closest-side, #000 91.5%, transparent 97%),
+    conic-gradient(from -90deg, transparent 9deg, #000 13deg 138deg, transparent 145deg);
+  mask-composite: add, intersect;
+}
+
+.shot-manta img {
+  mask-image: linear-gradient(transparent, #000 13% 86%, transparent);
+}
+
+.shot-gravity img {
+  mask-image:
+    linear-gradient(transparent, #000 16% 80%, transparent),
+    linear-gradient(to right, #000 74%, transparent 98%);
+  mask-composite: intersect;
+}
+
+.shot-racing img {
+  mask-image: linear-gradient(transparent, #000 17% 86%, transparent);
+}
+
+/* The arch of the table is the edge of its picture. */
+.shot-pin img {
+  border-radius: 50% 50% 0 0 / 18.6% 18.6% 0 0;
+  mask-image: linear-gradient(#000 90%, transparent 99%);
+}
+
+/* A round window on the sky, with room at its foot for the scale of the distances. */
+.shot-kepler img {
+  mask-image:
+    radial-gradient(circle closest-side, #000 84%, transparent 99%),
+    radial-gradient(ellipse 28% 9% at 50% 92.5%, #000 50%, transparent);
+}
+
+/* Narrow screens: the picture first and wider than the screen, the words after it. */
+.shot-ring,
+.shot-gravity,
+.shot-kepler {
+  width: 112vw;
+  margin-left: -6vw;
+}
+
+.shot-manta img,
+.shot-racing img {
+  aspect-ratio: 1 / 1.02;
+  object-fit: cover;
+  object-position: 11% 50%;
+}
+
+.shot-racing img {
+  object-position: 27% 50%;
+}
+
+.shot-pin {
+  width: 84vw;
+  margin-inline: auto;
+}
+
+.game .shot {
+  order: -1;
+  margin-bottom: 8px;
+}
+
+@media (min-width: 900px) {
+  .game .shot {
+    order: 0;
+    margin-bottom: 0;
+  }
+
+  .shot-manta img,
+  .shot-racing img {
+    aspect-ratio: auto;
+  }
+
+  .game.ring .words {
+    grid-column: 2 / 7;
+    grid-row: 1;
+  }
+
+  .shot-ring {
+    grid-column: 7 / -1;
+    grid-row: 1;
+    width: min(69vw, 1000px);
+    margin-left: -2vw;
+  }
+
+  .game.manta .words {
+    margin-top: -1vw;
+  }
+
+  .game.gravity .words {
+    grid-column: 9 / -2;
+    grid-row: 1;
+  }
+
+  .shot-gravity {
+    grid-column: 1 / 11;
+    grid-row: 1;
+    width: 100%;
+    margin-left: 0;
+  }
+
+  /* The sea and the race fill the screen; their words stand in one line, under it or over it. */
+  .game.manta .words,
+  .game.racing .words {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    column-gap: 5%;
+  }
+
+  .game.manta .words p:not(.tagline),
+  .game.racing .words p:not(.tagline) {
+    grid-column: 2;
+    grid-row: 1 / 3;
+    align-self: end;
+    margin-top: 0;
+  }
+
+  /* Without the corner of the map of the circuit, which the cut leaves in half. */
+  .shot-racing img {
+    mask-image:
+      linear-gradient(transparent, #000 17% 86%, transparent),
+      radial-gradient(ellipse 66% 78% at 100% 0, transparent 38%, #000);
+    mask-composite: intersect;
+  }
+
+  .game.pin .words {
+    grid-column: 2 / 8;
+    grid-row: 1;
+  }
+
+  .shot-pin {
+    grid-column: 8 / -2;
+    grid-row: 1;
+    width: min(100%, 520px);
+  }
+
+  .game.kepler {
+    text-align: center;
+  }
+
+  .game.kepler .words p:not(.tagline) {
+    max-width: 40em;
+    margin-inline: auto;
+    text-wrap: balance;
+  }
+
+  .shot-kepler {
+    width: min(74vw, 860px);
+    margin: 0 auto;
+  }
+}
+
+/* Home: the music, then what it costs to try. */
+.aside {
+  max-width: 46em;
+  margin: 0 auto;
+  padding: clamp(80px, 11vw, 168px) var(--gutter) 0;
+  text-align: center;
+}
+
+.aside h2,
+.trial h2 {
+  font-size: clamp(34px, 4.6vw, 64px);
+  font-weight: 800;
+  line-height: 1.08;
+  letter-spacing: -0.04em;
+  text-wrap: balance;
+}
+
+.aside p {
+  margin-top: 18px;
+  color: var(--soft);
+  font-size: clamp(18px, 1.6vw, 22px);
+  line-height: 1.5;
+  text-wrap: balance;
+}
+
+.trial {
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: clamp(96px, 13vw, 200px) var(--gutter) 40px;
+  text-align: center;
+}
+
+.trial h2 {
+  font-size: clamp(40px, 6.6vw, 92px);
+  line-height: 1.02;
+}
+
+.once {
+  max-width: 40em;
+  margin: clamp(56px, 6vw, 96px) auto 0;
+}
+
+.once h3 {
+  color: var(--gold);
+  font-size: clamp(26px, 2.8vw, 38px);
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: -0.03em;
+}
+
+.once p {
+  margin-top: 16px;
+  color: var(--soft);
+}
+
+.once .needs {
+  font-size: 16px;
+}
+
+/* What stays free: the six games in a line, on a thread of the same orbit. */
+.free > p {
+  margin-top: clamp(40px, 5vw, 72px);
+  font-weight: 700;
+}
+
+.free ul {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 28px 12px;
+  margin-top: 26px;
+}
+
+.free li {
+  color: var(--soft);
+  font-size: 16px;
+  line-height: 1.35;
+  text-align: center;
+  text-wrap: balance;
+}
+
+.free li img {
+  width: clamp(84px, 9vw, 124px);
+  margin: 0 auto 8px;
+}
+
+.free li b {
+  display: block;
+  color: var(--tint);
+  font-size: 18px;
+  font-weight: 800;
+}
+
+@media (min-width: 620px) {
+  .free ul {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 900px) {
+  .page-home .free ul {
+    position: relative;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+
+  .page-home .free ul::before {
+    content: "";
+    position: absolute;
+    inset: calc(clamp(84px, 9vw, 124px) / 2) -4vw auto;
+    height: 1.5px;
+    background: linear-gradient(90deg, transparent, rgb(192 234 255 / 0.34) 12% 88%, transparent);
+  }
+
+  .page-home .free li {
+    position: relative;
+  }
+}
+
+/* Support and privacy: a large opening, then one calm column. */
+.head,
+.answers,
+.index {
+  max-width: 820px;
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+.head {
+  padding-top: clamp(36px, 6vw, 88px);
+}
+
+.head h1 {
+  font-size: clamp(42px, 6.4vw, 84px);
+}
+
+.head .lead {
+  margin-inline: 0;
+}
+
+.date {
+  margin-top: 14px;
+  color: var(--soft);
+  font-size: 16px;
+}
+
+.index ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 22px;
+  margin-top: 30px;
+}
+
+.index a {
+  display: block;
+  padding-block: 6px;
+  font-size: 17px;
+  font-weight: 700;
+}
+
+/* Where there is room, the questions stay beside the answers. */
+@media (min-width: 1080px) {
+  .page-support main {
+    display: grid;
+    grid-template-columns: 1fr 220px minmax(0, 820px) 1fr;
+    overflow-x: visible;
+  }
+
+  .page-support .head,
+  .page-support .answers {
+    grid-column: 3;
+  }
+
+  .page-support .index {
+    grid-row: 2;
+    grid-column: 2;
+    padding: 0;
+  }
+
+  .page-support .index ul {
+    position: sticky;
+    top: 40px;
+    display: block;
+    margin-top: clamp(44px, 5vw, 68px);
+  }
+
+  .page-support .index a {
+    color: var(--soft);
+    text-decoration: none;
+  }
+
+  .page-support .index a:hover {
+    color: var(--light);
+  }
+}
+
+.answers section {
+  margin-top: clamp(44px, 5vw, 68px);
+  scroll-margin-top: 28px;
+}
+
+.answers h2 {
+  font-size: clamp(24px, 2.6vw, 32px);
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+
+.answers p,
+.answers ul:not(.free ul),
+.answers ol {
+  margin-top: 12px;
+  color: #d5dcf3;
+  text-wrap: pretty;
+}
+
+.answers b {
+  color: var(--text);
+  font-weight: 800;
+}
+
+.answers ol,
+.answers section > ul {
+  padding-inline-start: 1.3em;
+}
+
+.answers ol {
+  list-style: decimal;
+}
+
+.answers section > ul {
+  list-style: disc;
+}
+
+.answers ol li,
+.answers section > ul li {
+  margin-top: 8px;
+  padding-inline-start: 0.3em;
+}
+
+.answers ::marker {
+  color: var(--light);
+}
+
+.answers .free p {
+  margin-top: 18px;
+}
+
+/* The keys of each game */
+.keys div {
+  padding-block: 20px;
+  border-top: 1px solid var(--line);
+}
+
+.keys div:first-child {
+  margin-top: 22px;
+}
+
+.keys dt {
+  color: var(--tint);
+  font-size: 20px;
+  font-weight: 800;
+}
+
+.keys dd {
+  margin-top: 6px;
+  color: #d5dcf3;
+  line-height: 1.9;
+}
+
+kbd {
+  display: inline-block;
+  min-width: 1.9em;
+  padding: 0 0.5em;
+  border: 1px solid rgb(192 234 255 / 0.32);
+  border-bottom-width: 3px;
+  border-radius: 7px;
+  background: rgb(192 234 255 / 0.1);
+  color: var(--text);
+  font: inherit;
+  font-size: 0.9em;
+  font-weight: 700;
+  line-height: 1.6;
+  text-align: center;
+}
+
+@media (min-width: 700px) {
+  .keys div {
+    display: grid;
+    grid-template-columns: 150px 1fr;
+    column-gap: 24px;
+  }
+
+  .keys dd {
+    margin-top: 0;
+  }
+}
