@@ -43,7 +43,6 @@
   --gravity: #c499ff;
   --racing: #ffb665;
   --pin: #ff7ab8;
-  --kepler: #9ec9ff;
   --gutter: clamp(20px, 5vw, 72px);
   color-scheme: dark;
 }
@@ -326,7 +325,7 @@ a.store:hover {
   background: var(--text);
 }
 
-/* The six games: a row where the browser cannot turn them, an orbit where it can. */
+/* The five games: a row where the browser cannot turn them, an orbit where it can. */
 .orbit ul {
   display: flex;
   flex-wrap: wrap;
@@ -359,7 +358,6 @@ a.store:hover {
 .gravity { --tint: var(--gravity); }
 .racing { --tint: var(--racing); }
 .pin { --tint: var(--pin); }
-.kepler { --tint: var(--kepler); }
 
 @supports (width: calc(1px * cos(0deg))) {
   .orbit {
@@ -424,12 +422,13 @@ a.store:hover {
     filter: brightness(calc(0.84 + 0.16 * sin(var(--at))));
   }
 
-  .orbit .ring { --place: 120deg; }
+  /* Set by eye, not in equal parts: a flat orbit crowds the games at its two ends, and none of
+     them starts right behind the planet nor right before it. */
+  .orbit .ring { --place: 112deg; }
   .orbit .manta { --place: 180deg; }
-  .orbit .gravity { --place: 240deg; }
-  .orbit .racing { --place: 300deg; }
-  .orbit .pin { --place: 0deg; }
-  .orbit .kepler { --place: 60deg; }
+  .orbit .gravity { --place: 244deg; }
+  .orbit .racing { --place: 308deg; }
+  .orbit .pin { --place: 22deg; }
 
   @media (prefers-reduced-motion: no-preference) {
     .orbit {
@@ -560,17 +559,9 @@ a.store:hover {
   mask-image: linear-gradient(#000 90%, transparent 99%);
 }
 
-/* A round window on the sky, with room at its foot for the scale of the distances. */
-.shot-kepler img {
-  mask-image:
-    radial-gradient(circle closest-side, #000 84%, transparent 99%),
-    radial-gradient(ellipse 28% 9% at 50% 92.5%, #000 50%, transparent);
-}
-
 /* Narrow screens: the picture first and wider than the screen, the words after it. */
 .shot-ring,
-.shot-gravity,
-.shot-kepler {
+.shot-gravity {
   width: 112vw;
   margin-left: -6vw;
 }
@@ -669,21 +660,6 @@ a.store:hover {
     grid-row: 1;
     width: min(100%, 520px);
   }
-
-  .game.kepler {
-    text-align: center;
-  }
-
-  .game.kepler .words p:not(.tagline) {
-    max-width: 40em;
-    margin-inline: auto;
-    text-wrap: balance;
-  }
-
-  .shot-kepler {
-    width: min(74vw, 860px);
-    margin: 0 auto;
-  }
 }
 
 /* Home: the music, then what it costs to try. */
@@ -745,20 +721,24 @@ a.store:hover {
   font-size: 16px;
 }
 
-/* What stays free: the six games in a line, on a thread of the same orbit. */
+/* What stays free: the five games in a line, on a thread of the same orbit. Where they take
+   more than one row, the last one stays in the middle. */
 .free > p {
   margin-top: clamp(40px, 5vw, 72px);
   font-weight: 700;
 }
 
 .free ul {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  --in-a-row: 2;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
   gap: 28px 12px;
   margin-top: 26px;
 }
 
 .free li {
+  width: calc((100% - 12px * (var(--in-a-row) - 1)) / var(--in-a-row));
   color: var(--soft);
   font-size: 16px;
   line-height: 1.35;
@@ -780,14 +760,14 @@ a.store:hover {
 
 @media (min-width: 620px) {
   .free ul {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    --in-a-row: 3;
   }
 }
 
 @media (min-width: 900px) {
   .page-home .free ul {
+    --in-a-row: 5;
     position: relative;
-    grid-template-columns: repeat(6, minmax(0, 1fr));
   }
 
   .page-home .free ul::before {
